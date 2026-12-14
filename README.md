@@ -21,6 +21,12 @@ To go back to the stock system, run `pkgman uninstall rretina` and restart.
 
 R Retina is built for one RenkuOS version at a time: arm64 1.0.0-11 for `r1~beta6_hrev60072_578_dirty` (the 2026.11.09-2 image), 1.0.0-9 for `r1~beta6_hrev60071_15_dirty`. pkgman.rainygirl.com carries the current one; pkgman does not install it on other versions.
 
+Or with one command, which picks the repository for the architecture by itself ([how it works](https://github.com/rainygirl/renkuos-rappmarket#install-with-one-command)):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/rainygirl/renkuos-rappmarket/main/install.sh | sh -s -- rretina
+```
+
 ## Web pages
 
 R Retina scales the system, but web pages are drawn by HaikuWebKit, a separate package. To see pages in WebPositive at the same scale, install the patched HaikuWebKit 1.10.0-6 or later (arm64):

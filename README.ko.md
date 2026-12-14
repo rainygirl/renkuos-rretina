@@ -21,6 +21,12 @@ R Retina는 pkgman.rainygirl.com의 `rretina` 패키지입니다.
 
 R Retina는 RenkuOS 버전마다 따로 만들어집니다: arm64 1.0.0-11은 `r1~beta6_hrev60072_578_dirty`(2026.11.09-2 이미지)용, 1.0.0-9는 `r1~beta6_hrev60071_15_dirty`용입니다. pkgman.rainygirl.com에는 현재 이미지용이 올라가 있고, 다른 버전에는 pkgman이 설치하지 않습니다.
 
+또는 명령 한 줄로 설치할 수도 있습니다. 아키텍처에 맞는 저장소를 알아서 고릅니다([설명](https://github.com/rainygirl/renkuos-rappmarket/blob/main/README.ko.md)):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/rainygirl/renkuos-rappmarket/main/install.sh | sh -s -- rretina
+```
+
 ## 웹 페이지
 
 R Retina는 시스템의 크기를 키우지만, 웹 페이지는 별도 패키지인 HaikuWebKit이 그립니다. WebPositive에서도 같은 배율로 보려면 패치된 HaikuWebKit 1.10.0-6 이상(arm64)을 설치합니다.

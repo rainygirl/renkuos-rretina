@@ -21,6 +21,12 @@ Per tornare al sistema originale esegui `pkgman uninstall rretina` e riavvia.
 
 R Retina è fatto per una versione di RenkuOS alla volta: arm64 1.0.0-11 per `r1~beta6_hrev60072_578_dirty` (l'immagine 2026.11.09-2), 1.0.0-9 per `r1~beta6_hrev60071_15_dirty`. pkgman.rainygirl.com offre quello per l'immagine attuale; pkgman non lo installa su altre versioni.
 
+Oppure con un solo comando, che sceglie da sé il repository per l'architettura ([come funziona](https://github.com/rainygirl/renkuos-rappmarket/blob/main/README.it.md)):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/rainygirl/renkuos-rappmarket/main/install.sh | sh -s -- rretina
+```
+
 ## Pagine web
 
 R Retina ingrandisce il sistema, ma le pagine web le disegna HaikuWebKit, un pacchetto a parte. Per vedere le pagine in WebPositive alla stessa scala installa HaikuWebKit 1.10.0-6 o successivo con la patch (arm64):
