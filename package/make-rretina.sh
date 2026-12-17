@@ -22,10 +22,6 @@
 #   GEN        default /root/renku-arm64-work/generated.arm64 (package tool)
 #   BASE       haiku package of <arch> in the container,
 #              default /root/rretina-base/haiku-<arch>.hpkg
-#   LIBS       copy of GEN's objects/linux/lib whose libroot_build.so has its
-#              attribute store path changed to STORE (same length), default
-#              /root/rretina-lib
-#   STORE      default /root/rretina-attrs/00000000000000000000000000000
 #   VERSION    default 1.0.0, REVISION default 1
 set -e
 ARCH="${1:?arch}"
@@ -34,8 +30,6 @@ HERE="$(cd "$(dirname "$0")/.." && pwd)"
 CONTAINER="${CONTAINER:-haiku-builder}"
 GEN="${GEN:-/root/renku-arm64-work/generated.arm64}"
 BASE="${BASE:-/root/rretina-base/haiku-$ARCH.hpkg}"
-LIBS="${LIBS:-/root/rretina-lib}"
-STORE="${STORE:-/root/rretina-attrs/00000000000000000000000000000}"
 VERSION="${VERSION:-1.0.0}"
 REVISION="${REVISION:-1}"
 NAME="rretina-$VERSION-$REVISION-$ARCH.hpkg"
@@ -77,10 +71,16 @@ INFO
 		W=/tmp/rretina-\$\$; rm -rf \$W; mkdir -p \$W/in \$W/s && cd \$W/in && tar xf - 2>/dev/null
 		# The build tools keep attributes in one store keyed by inode number,
 		# so files of other runs leave attributes behind for whatever reuses
-		# their inodes. Use a private copy of the tools' libroot_build.so whose
-		# store path points at a directory emptied here.
-		export LD_LIBRARY_PATH=$LIBS
-		rm -rf $STORE; mkdir -p $STORE
+		# their inodes. Use a private copy of the tools' libraries, made for
+		# this run, whose libroot_build.so names an empty directory of the
+		# run instead (a path of the same length).
+		mkdir \$W/lib && cp $GEN/objects/linux/lib/*.so \$W/lib/
+		old=\$(grep -ao '/[[:alnum:]/._-]*/attributes' \$W/lib/libroot_build.so | head -1)
+		new=\$W/a; while [ \${#new} -lt \${#old} ]; do new=\${new}a; done
+		[ -n \"\$old\" ] && [ \${#new} -eq \${#old} ] || { echo \"cannot redirect \$old\" >&2; exit 1; }
+		OLD_DB=\$old NEW_DB=\$new perl -0777 -pi -e 's/\\Q\$ENV{OLD_DB}\\E\\0/\$ENV{NEW_DB}\\0/' \$W/lib/libroot_build.so
+		grep -q \$new \$W/lib/libroot_build.so && mkdir \$new
+		export LD_LIBRARY_PATH=\$W/lib
 		P=$GEN/objects/linux/arm64/release/tools/package/package
 		VG=add-ons/kernel/drivers/graphics/virtio_gpu
 		\$P extract -C \$W/s $BASE servers/app_server lib/libtracker.so \
@@ -98,5 +98,11 @@ INFO
 		cp -R \$W/in/documentation .
 		cp \$W/in/PackageInfo .PackageInfo
 		\$P create -z zlib -C \$W/s \$W/out.hpkg >&2
-		cat \$W/out.hpkg; rm -rf \$W $STORE" > "$HERE/dist/$NAME"
+		# file attributes only on the four files that keep the haiku
+		# package's (signature, type, icon)
+		if \$P list -a \$W/out.hpkg | awk '/^ *</ { if (e !~ /^ *(app_server|libtracker\\.so|Screen|virtio_gpu) +[0-9]/) bad = 1; next } { e = \$0 } END { exit !bad }'; then
+			echo 'file attributes outside the four replaced files:' >&2
+			\$P list -a \$W/out.hpkg | grep -B1 '^ *<' >&2; rm -rf \$W; exit 1
+		fi
+		cat \$W/out.hpkg; rm -rf \$W" > "$HERE/dist/$NAME"
 ls -la "$HERE/dist/$NAME"
